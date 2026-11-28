@@ -426,7 +426,7 @@ class Servizio(unittest.TestCase):
 
 
 class ScambioDellApp(unittest.TestCase):
-    """Un aggiornamento scambia Murnau.app intera con quella del pacchetto; la vecchia va in versioni_precedenti."""
+    """Un aggiornamento scambia Murnau.app intera con quella del pacchetto e cancella la vecchia."""
 
     def test_zip_finto(self):
         import zipfile
@@ -443,6 +443,7 @@ class ScambioDellApp(unittest.TestCase):
                 z.writestr(eseguibile, "nuova")
                 z.writestr("Murnau.app/Contents/Resources/programma/app.py", "# programma")
             originali = ag.APP, ag.PRECEDENTI
+            (d / "versioni_precedenti" / "1.0.9.noindex" / "Murnau.app").mkdir(parents=True)  # copia di una volta
             ag.APP, ag.PRECEDENTI = installata, d / "versioni_precedenti"
             try:
                 ag.scambia_app(pacchetto, d / "estratti")
@@ -451,9 +452,9 @@ class ScambioDellApp(unittest.TestCase):
             nuova = installata / "Contents" / "MacOS" / "Murnau"
             self.assertEqual(nuova.read_text(), "nuova")
             self.assertTrue(os.access(nuova, os.X_OK), "l'eseguibile ha perso i permessi")
-            self.assertEqual((d / "versioni_precedenti" / ag.versione() / "Murnau.app" / "Contents" / "MacOS" / "Murnau")
-                             .read_text(), "vecchia")
-            self.assertFalse((d / "Applications" / ".Murnau.app.nuova").exists())
+            # Una sola versione installata: la vecchia non resta da nessuna parte, nemmeno le copie di prima.
+            self.assertEqual(sorted(x.name for x in (d / "Applications").iterdir()), ["Murnau.app"])
+            self.assertFalse((d / "versioni_precedenti").exists())
 
     def test_pacchetto_sbagliato(self):
         import zipfile

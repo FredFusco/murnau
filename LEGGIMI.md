@@ -79,7 +79,7 @@ Le stesse voci sono nel menu **File** (⌘N, ⌘O, ⌘S).
 
 ## Libera spazio
 
-**Libera spazio…** (in alto, o nel menu Aiuto) mostra quanto occupano i file creati da Murnau e lascia scegliere cosa cancellare: fotogrammi estratti (si ricreano se rilanci un'analisi), versioni precedenti dell'app, registro, file di installazione delle librerie, modelli di prova non usati e altri modelli di Ollama. Segnalazioni, revisioni e sessioni non vengono toccate. Non propone mai i modelli usati da Murnau, Vertov e Ozu: quelli delle altre app li legge dal loro codice.
+**Libera spazio…** (in alto, o nel menu Aiuto) mostra quanto occupano i file creati da Murnau e lascia scegliere cosa cancellare: fotogrammi estratti (si ricreano se rilanci un'analisi), versioni precedenti dell'app lasciate dagli aggiornamenti fino alla 1.1.0, registro, file di installazione delle librerie, modelli di prova non usati e altri modelli di Ollama. Segnalazioni, revisioni e sessioni non vengono toccate. Non propone mai i modelli usati da Murnau, Vertov e Ozu: quelli delle altre app li legge dal loro codice.
 
 I modelli di Murnau stanno nella sua cartella (`~/Library/Application Support/Murnau/modelli`), così la pulizia di altre app, come Vertov, non li cancella per errore.
 
@@ -143,7 +143,7 @@ All'avvio, al massimo una volta al giorno, Murnau controlla se ci sono versioni 
 
 Se ne trova, mostra l'elenco e chiede cosa installare: **Aggiorna**, **Più tardi** o **Salta questa versione**. Il controllo automatico si può spegnere (**Controlla all'avvio**, anche in *Impostazioni*) e si può sempre lanciare a mano con **Aggiornamenti…** o dal menu Aiuto. Durante un'analisi non si aggiorna.
 
-Un aggiornamento di Murnau scarica Murnau.app nuova completa, la prepara accanto a quella installata e le scambia: il Murnau aperto continua a girare fino al riavvio, che avviene da solo. La versione di prima va in `~/Library/Application Support/Murnau/versioni_precedenti/`, per poter tornare indietro. Dal codice sorgente gli aggiornamenti di Murnau non si installano: lì si usano git e `mac/compila.sh --installa`.
+Un aggiornamento di Murnau scarica Murnau.app nuova completa, la prepara accanto a quella installata e le scambia: il Murnau aperto continua a girare fino al riavvio, che avviene da solo. Quella di prima si cancella: è installata sempre una sola versione di Murnau, e lo spazio occupato non cresce a ogni aggiornamento (fino alla 1.1.0 la versione sostituita restava in `versioni_precedenti`; il primo aggiornamento successivo la toglie). Dal codice sorgente gli aggiornamenti di Murnau non si installano: lì si usano git e `mac/compila.sh --installa`.
 
 ## Pubblicare una nuova versione
 

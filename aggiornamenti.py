@@ -5,8 +5,8 @@ Si controllano:
   in aggiornamenti.json accanto al programma, dice qual è l'ultima versione e dove
   scaricarla. Il pacchetto è uno zip con dentro Murnau.app completa, verificato con
   SHA-256: la nuova app si prepara accanto a quella installata e le due si scambiano;
-  quella di prima va in versioni_precedenti, per poter tornare indietro. Senza
-  indirizzo questa parte si salta;
+  quella di prima si cancella, così è installata sempre una sola versione e lo
+  spazio non cresce a ogni aggiornamento. Senza indirizzo questa parte si salta;
 - i programmi installati con Homebrew: ffmpeg (fotogrammi) e Ollama (che fa girare
   Qwen3-VL e Gemma 4);
 - le librerie Python dell'ambiente (pywebview, OpenCV, PyTorch, Transformers…):
@@ -41,6 +41,7 @@ import rilevatori
 CARTELLA = Path(__file__).resolve().parent
 DATI = Path.home() / "Library" / "Application Support" / "Murnau"
 STATO = DATI / "aggiornamenti.json"
+# Dove le versioni fino alla 1.1.0 conservavano l'app sostituita: ora si cancella (vedi scambia_app).
 PRECEDENTI = DATI / "versioni_precedenti"
 OLLAMA = "http://localhost:11434"
 REGISTRO = "https://registry.ollama.ai/v2"
@@ -284,7 +285,8 @@ def scambia_app(zip_: Path, estratti: Path) -> None:
 
     La nuova si prepara accanto a quella in uso e poi le due si scambiano con os.replace: il Murnau aperto
     continua a girare fino al riavvio. Mai riscrivere i file dell'app in uso: macOS la chiuderebbe di colpo.
-    Quella di prima va in versioni_precedenti, per poter tornare indietro."""
+    Quella di prima poi si cancella (anche le copie che le versioni precedenti conservavano): è installata
+    sempre una sola versione di Murnau. Cancellare i file di un'app aperta non la ferma."""
     with zipfile.ZipFile(zip_) as z:
         for nome in z.namelist():
             destinazione = (estratti / nome).resolve()
@@ -302,18 +304,30 @@ def scambia_app(zip_: Path, estratti: Path) -> None:
     accanto = APP.with_name(".Murnau.app.nuova")
     shutil.rmtree(accanto, ignore_errors=True)
     shutil.copytree(nuova, accanto, symlinks=True)
-    copia = PRECEDENTI / versione()
-    shutil.rmtree(copia, ignore_errors=True)
-    copia.mkdir(parents=True)
+    vecchia = APP.with_name(".Murnau.app.vecchia")
+    shutil.rmtree(vecchia, ignore_errors=True)
+    os.replace(APP, vecchia)
     try:
-        os.replace(APP, copia / "Murnau.app")
-    except OSError:  # su un altro disco non si può spostare: la si copia e poi la si toglie
-        vecchia = APP.with_name(".Murnau.app.vecchia")
-        shutil.rmtree(vecchia, ignore_errors=True)
-        os.replace(APP, vecchia)
-        shutil.copytree(vecchia, copia / "Murnau.app", symlinks=True)
-        shutil.rmtree(vecchia, ignore_errors=True)
-    os.replace(accanto, APP)
+        os.replace(accanto, APP)
+    except OSError:
+        os.replace(vecchia, APP)  # lo scambio non è riuscito: resta quella di prima, intera
+        raise
+    dimentica_app(vecchia)
+    shutil.rmtree(vecchia, ignore_errors=True)
+    shutil.rmtree(PRECEDENTI, ignore_errors=True)
+
+
+LSREGISTER = ("/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/"
+              "lsregister")
+
+
+def dimentica_app(app: Path) -> None:
+    """Toglie una copia di Murnau.app dall'elenco delle app del Mac (Launchpad, «Apri con»): resta solo
+    quella installata."""
+    try:
+        subprocess.run([LSREGISTER, "-u", str(app)], capture_output=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        pass
 
 
 def _installa_programmi(nomi: list) -> None:
