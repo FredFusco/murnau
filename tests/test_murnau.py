@@ -456,6 +456,19 @@ class ScambioDellApp(unittest.TestCase):
             self.assertEqual(sorted(x.name for x in (d / "Applications").iterdir()), ["Murnau.app"])
             self.assertFalse((d / "versioni_precedenti").exists())
 
+    def test_copie_lasciate_da_un_aggiornamento_vecchio(self):
+        import aggiornamenti as ag
+        with tempfile.TemporaryDirectory() as d:
+            precedenti = Path(d) / "versioni_precedenti"
+            (precedenti / "1.1.0" / "Murnau.app" / "Contents").mkdir(parents=True)
+            originale, ag.PRECEDENTI = ag.PRECEDENTI, precedenti
+            try:
+                ag.togli_versioni_precedenti()
+                ag.togli_versioni_precedenti()  # e se non c'è niente, niente errori
+            finally:
+                ag.PRECEDENTI = originale
+            self.assertFalse(precedenti.exists())
+
     def test_pacchetto_sbagliato(self):
         import zipfile
         import aggiornamenti as ag

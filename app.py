@@ -684,6 +684,8 @@ def avvio_comune() -> None:
     i file lasciati dalle versioni precedenti nelle cartelle dei risultati vanno nelle cartelle di lavoro."""
     sessioni.trasloca_tutte()
     threading.Thread(target=banco.aggiorna_tutto, daemon=True).start()  # le revisioni già fatte
+    if aggiornamenti.APP is not None:  # dall'app installata, non dal codice sorgente
+        aggiornamenti.togli_versioni_precedenti()
 
 
 def servizio() -> None:

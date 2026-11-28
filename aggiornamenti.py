@@ -314,6 +314,17 @@ def scambia_app(zip_: Path, estratti: Path) -> None:
         raise
     dimentica_app(vecchia)
     shutil.rmtree(vecchia, ignore_errors=True)
+    togli_versioni_precedenti()
+
+
+def togli_versioni_precedenti() -> None:
+    """Cancella le copie di Murnau.app che gli aggiornamenti fino alla 1.1.0 conservavano: resta installata
+    una sola versione. Si fa dopo ogni aggiornamento e a ogni avvio dell'app installata (un aggiornamento
+    fatto da una versione vecchia lascia ancora la sua copia)."""
+    if not PRECEDENTI.exists():
+        return
+    for copia in PRECEDENTI.glob("*/Murnau.app"):
+        dimentica_app(copia)
     shutil.rmtree(PRECEDENTI, ignore_errors=True)
 
 

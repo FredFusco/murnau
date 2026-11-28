@@ -143,7 +143,7 @@ All'avvio, al massimo una volta al giorno, Murnau controlla se ci sono versioni 
 
 Se ne trova, mostra l'elenco e chiede cosa installare: **Aggiorna**, **Più tardi** o **Salta questa versione**. Il controllo automatico si può spegnere (**Controlla all'avvio**, anche in *Impostazioni*) e si può sempre lanciare a mano con **Aggiornamenti…** o dal menu Aiuto. Durante un'analisi non si aggiorna.
 
-Un aggiornamento di Murnau scarica Murnau.app nuova completa, la prepara accanto a quella installata e le scambia: il Murnau aperto continua a girare fino al riavvio, che avviene da solo. Quella di prima si cancella: è installata sempre una sola versione di Murnau, e lo spazio occupato non cresce a ogni aggiornamento (fino alla 1.1.0 la versione sostituita restava in `versioni_precedenti`; il primo aggiornamento successivo la toglie). Dal codice sorgente gli aggiornamenti di Murnau non si installano: lì si usano git e `mac/compila.sh --installa`.
+Un aggiornamento di Murnau scarica Murnau.app nuova completa, la prepara accanto a quella installata e le scambia: il Murnau aperto continua a girare fino al riavvio, che avviene da solo. Quella di prima si cancella: è installata sempre una sola versione di Murnau, e lo spazio occupato non cresce a ogni aggiornamento (fino alla 1.1.0 la versione sostituita restava in `versioni_precedenti`: Murnau toglie queste copie a ogni avvio e dopo ogni aggiornamento). Dal codice sorgente gli aggiornamenti di Murnau non si installano: lì si usano git e `mac/compila.sh --installa`.
 
 ## Pubblicare una nuova versione
 
